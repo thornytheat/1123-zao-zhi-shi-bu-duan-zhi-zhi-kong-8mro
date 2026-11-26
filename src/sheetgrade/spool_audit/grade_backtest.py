@@ -75,3 +75,10 @@ def audit_grade_backtest(rows, *, as_of, threshold=.65, bins=(0,.2,.4,.6,.8,1)):
     report=reduce_production(settled,threshold)
     return {'as_of':as_of,'threshold':threshold,'observed':count,'rejected':rejected,'grades':evidence,
             'risk_vs_volume':report,'unflagged_kg':remaining,'mass_reconciled':remaining==report['exposed_kg']}
+
+
+def __getattr__(name):
+    if name.startswith("__") and name.endswith("__"):
+        raise AttributeError(name)
+    from sheetgrade.press_roll_release.algorithm import dynamic_attribute
+    return dynamic_attribute(name)

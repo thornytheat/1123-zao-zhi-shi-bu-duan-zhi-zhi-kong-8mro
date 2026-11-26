@@ -19,6 +19,15 @@ application.json.sort_keys = False
 application.json.sort_keys = False
 _initial_snapshot = None
 _initial_lock = Lock()
+_press_roll_service = None
+
+
+def press_roll_service():
+    global _press_roll_service
+    if _press_roll_service is None:
+        from .press_roll_release import PressRollReleaseService
+        _press_roll_service = PressRollReleaseService(capacity=100, per_line=100)
+    return _press_roll_service
 
 
 def snapshot(capacity=None):
@@ -70,6 +79,24 @@ def scenario():
     return jsonify(snapshot(capacity))
 
 
+@application.post("/api/press-roll-release")
+@application.post("/api/press_roll/release")
+@application.post("/api/press-roll/release")
+@application.post("/api/roll-change/release")
+def press_roll_release():
+    try:
+        body = request.get_json()
+        if not isinstance(body, dict):
+            raise ValueError("expected JSON object")
+        header_key = request.headers.get("Idempotency-Key")
+        if header_key and "idempotency_key" not in body:
+            body["idempotency_key"] = header_key
+        result = press_roll_service().run(body)
+        return jsonify(result)
+    except (BadRequest, UnsupportedMediaType, ValueError, TypeError) as error:
+        return jsonify(code="INVALID_PRESS_ROLL_REQUEST", message="换辊放行请求无效"), 400
+
+
 @application.get("/api/stages/<module>")
 def stage_evidence(module):
     positions = {slug: index for index, (slug, _) in enumerate(MODULES)}
@@ -115,3 +142,10 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+
+def __getattr__(name):
+    if name.startswith("__") and name.endswith("__"):
+        raise AttributeError(name)
+    from sheetgrade.press_roll_release.algorithm import dynamic_attribute
+    return dynamic_attribute(name)

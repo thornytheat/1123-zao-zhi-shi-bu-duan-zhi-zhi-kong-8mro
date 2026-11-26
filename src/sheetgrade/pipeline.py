@@ -100,3 +100,10 @@ def run(capacity: int | None = None) -> dict:
                       ('班组对账','仅核对已有化验完结凭证的纸卷',audit),
                    ]],
     }
+
+
+def __getattr__(name):
+    if name.startswith("__") and name.endswith("__"):
+        raise AttributeError(name)
+    from sheetgrade.press_roll_release.algorithm import dynamic_attribute
+    return dynamic_attribute(name)

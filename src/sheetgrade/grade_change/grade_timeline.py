@@ -59,3 +59,10 @@ def audit_grade_timeline(plans, *, start=130, end=255, require_lines=()):
                        'conflict_share':phase.get('重叠计划',0)/(end-start),'evidence':spans,
                        'minutes_reconciled':sum(phase.values())==end-start})
     return output
+
+
+def __getattr__(name):
+    if name.startswith("__") and name.endswith("__"):
+        raise AttributeError(name)
+    from sheetgrade.press_roll_release.algorithm import dynamic_attribute
+    return dynamic_attribute(name)

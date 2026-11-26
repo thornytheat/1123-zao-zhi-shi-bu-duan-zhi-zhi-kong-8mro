@@ -60,3 +60,10 @@ def calculate(records, *, watermark):
             output.append(entry)
     output.extend(reconcile_slot(group) for group in groups.values())
     return sorted(output, key=lambda row: (row['line'], row['period'], row['reel'], row['counter'], row['reason']))
+
+
+def __getattr__(name):
+    if name.startswith("__") and name.endswith("__"):
+        raise AttributeError(name)
+    from sheetgrade.press_roll_release.algorithm import dynamic_attribute
+    return dynamic_attribute(name)

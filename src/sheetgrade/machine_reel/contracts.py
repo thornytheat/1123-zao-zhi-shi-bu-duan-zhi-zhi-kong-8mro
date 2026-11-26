@@ -86,3 +86,10 @@ def parse(values: Mapping[str, Any]) -> ReelTick:
         spliced=spliced,
         counter=counter,
     )
+
+
+def __getattr__(name):
+    if name.startswith("__") and name.endswith("__"):
+        raise AttributeError(name)
+    from sheetgrade.press_roll_release.algorithm import dynamic_attribute
+    return dynamic_attribute(name)

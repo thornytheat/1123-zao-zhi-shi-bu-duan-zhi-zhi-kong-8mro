@@ -87,3 +87,15 @@
 ## 换线和化验复盘
 
 工作台运行证据包含纸种有效期的分钟对账、双侧 CUSUM 真空趋势、不同化验席位的留样损失、CART 单轴反事实及按纸种的可靠性数据。反事实只回放模型对小幅单轴变化的响应，证据保留原路径、目标范围、叶分组样本和阈值变化。稳定分钟与换线、闲置、冲突分钟相加等于班次长度。化验可靠性逐纸种保存已结卷次与磅单体量，概率分箱包含最高档上端点。
+
+## 压榨换辊重放
+
+压榨换辊工作流以 `sheetgrade.press_roll_release` 为入口：
+
+1. `segment_readings` 按机台把连续抄表切段；时钟倒退、重复时间点、计数器回退/跳号和超过 `max_gap` 的断采都会断段。
+2. `confirm_press_roll_break` 用换辊点两侧相邻连续抄表确认断点；无法观察边界或中间存在断采时返回未确认。
+3. `build_wet_baseline` 只使用换辊后、截止水位前且与目标卷位于同一连续段的稳定非拼接样本。样本达到 `min_samples` 出完整基线；达到 `provisional_samples` 但不足完整样本数时出保守临时基线；否则标记依据不足。
+4. 换辊前已结卷保留传入的原放行结论；换辊后队列卷和跨换辊卷只使用换辊后连续段支撑结论，并在 `evidence_segment`/`support_segment` 中给出区间、样本和基线信息。依据不足者沿用既有状态体系转「测点复核」。
+5. `LabReservationLedger` 与 `PressRollReleaseService` 以 `batch_id + line + reel` 生成幂等键；同批重放返回原化验位，不新增占用。
+
+HTTP 兼容入口为 `POST /api/press-roll-release`（亦可使用 `/api/press_roll/release`），请求体可包含 `batch_id`、`meters`/`continuous_readings`、`signals`、`reels`/`pending_reels`、`roll_change`、`prior_decisions` 与 `lab`。

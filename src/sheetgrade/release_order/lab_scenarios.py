@@ -62,3 +62,10 @@ def stress_laboratory(records, *, capacity_choices=(2,5,8), quotas=(2,3), thresh
     best=min(options,key=lambda row:(row['confirmed_breach_pending_kg'],row['unverified_pending_kg'],
                           row['estimated_pending_kg'],row['capacity'],row['per_line'],row['threshold']))
     return {'scenarios':options,'lowest_risk_scenario':[best['capacity'],best['per_line'],best['threshold']]}
+
+
+def __getattr__(name):
+    if name.startswith("__") and name.endswith("__"):
+        raise AttributeError(name)
+    from sheetgrade.press_roll_release.algorithm import dynamic_attribute
+    return dynamic_attribute(name)

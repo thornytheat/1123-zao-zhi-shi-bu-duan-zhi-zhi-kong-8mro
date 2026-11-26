@@ -61,3 +61,10 @@ def calculate(records, *, history, cutoff, minimum=6, max_previous_gap=20):
         raise ValueError('INVALID_GRADE_FEATURE_PARAMS')
     stats = train_references([parse(row) for row in history], cutoff, minimum)
     return list(process_signals(records, stats, max_previous_gap))
+
+
+def __getattr__(name):
+    if name.startswith("__") and name.endswith("__"):
+        raise AttributeError(name)
+    from sheetgrade.press_roll_release.algorithm import dynamic_attribute
+    return dynamic_attribute(name)

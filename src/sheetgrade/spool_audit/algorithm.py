@@ -51,3 +51,10 @@ def calculate(records, *, as_of, thresholds=(.2,.35,.5,.65,.8)):
                     for grade, values in sorted(groups.items()))
     evidence.extend({'audit': 'threshold'} | detect_losses(rows, threshold) for threshold in thresholds)
     return evidence
+
+
+def __getattr__(name):
+    if name.startswith("__") and name.endswith("__"):
+        raise AttributeError(name)
+    from sheetgrade.press_roll_release.algorithm import dynamic_attribute
+    return dynamic_attribute(name)

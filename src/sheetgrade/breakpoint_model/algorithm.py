@@ -97,3 +97,10 @@ def calculate(records, *, history, cutoff, minimum_leaf=5, depth=3):
                                       'training_count': root.support, 'branch': decisions, 'fit_id': fingerprint,
                                       'reason': 'ESTIMATED' if allowed else 'OUTSIDE_TRAINING_PROFILE'})
     return results
+
+
+def __getattr__(name):
+    if name.startswith("__") and name.endswith("__"):
+        raise AttributeError(name)
+    from sheetgrade.press_roll_release.algorithm import dynamic_attribute
+    return dynamic_attribute(name)

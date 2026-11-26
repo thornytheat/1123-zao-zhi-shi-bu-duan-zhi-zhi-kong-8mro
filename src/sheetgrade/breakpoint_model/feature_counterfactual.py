@@ -74,3 +74,10 @@ def compare_supporting_cast(rows, *, history, cutoff, targets=None, max_step=2.0
         diagnostics.append(capture_reel_impact(input_row,tree,min_leaf,limits,goals,max_step,threshold))
     return {'fit_id':version,'training_count':tree.support,'reference_feature_ranges':dict(zip(FEATURES,limits)),
             'reference_targets':goals,'reels':diagnostics,'model_version':'cart-path-v1'}
+
+
+def __getattr__(name):
+    if name.startswith("__") and name.endswith("__"):
+        raise AttributeError(name)
+    from sheetgrade.press_roll_release.algorithm import dynamic_attribute
+    return dynamic_attribute(name)

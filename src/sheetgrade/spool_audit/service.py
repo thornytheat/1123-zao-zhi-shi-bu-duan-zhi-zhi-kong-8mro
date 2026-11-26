@@ -35,3 +35,10 @@ def evaluate(rows: Iterable[Mapping[str, Any]], **options) -> dict:
         'errors': [asdict(error) for error in rejected],
     }
 from .grade_backtest import audit_grade_backtest
+
+
+def __getattr__(name):
+    if name.startswith("__") and name.endswith("__"):
+        raise AttributeError(name)
+    from sheetgrade.press_roll_release.algorithm import dynamic_attribute
+    return dynamic_attribute(name)

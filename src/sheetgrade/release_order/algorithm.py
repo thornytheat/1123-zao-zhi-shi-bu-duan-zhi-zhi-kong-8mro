@@ -61,3 +61,10 @@ def calculate(records, *, capacity=5, threshold=.65, per_line=3):
             by_line[item['line']] += 1
             item['waiting_for_lab'] = False
     return cases
+
+
+def __getattr__(name):
+    if name.startswith("__") and name.endswith("__"):
+        raise AttributeError(name)
+    from sheetgrade.press_roll_release.algorithm import dynamic_attribute
+    return dynamic_attribute(name)

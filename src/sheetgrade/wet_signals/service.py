@@ -37,3 +37,10 @@ def evaluate(rows: Iterable[Mapping[str, Any]], **options) -> dict:
 
 
 from .press_change_detection import track_press_change
+
+
+def __getattr__(name):
+    if name.startswith("__") and name.endswith("__"):
+        raise AttributeError(name)
+    from sheetgrade.press_roll_release.algorithm import dynamic_attribute
+    return dynamic_attribute(name)

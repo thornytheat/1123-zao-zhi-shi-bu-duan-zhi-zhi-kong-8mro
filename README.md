@@ -24,6 +24,7 @@ docker compose up --build -d
 - `GET /api/overview` 返回默认运行及其指纹。
 - `POST /api/scenario` 接收 `{"capacity": 3}`。入口接受 1–100 的整数，应用样例时使用该业务额度。
 - `GET /api/stages/spool_audit` 查看该环节的独立证据，支持 `?capacity=3`。
+- `POST /api/press-roll-release` 提交压榨换辊批次，按连续抄表确认断点、重建换辊后湿部基线并重算放行；同 `batch_id`/`Idempotency-Key` 重放不会重复占用化验位。
 
 ```sh
 docker compose exec -T app python -m sheetgrade.delivery evaluate --capacity 3
